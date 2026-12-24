@@ -1,0 +1,498 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Jenny Jin · 金昱汐的取景簿</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#30242b;font:14px Arial,'PingFang SC',sans-serif;background:#fff5f8;overflow:hidden}button{font:inherit;background:none;color:inherit;border:0;cursor:pointer}button:focus-visible{outline:2px solid #da2764}
+#studio{position:fixed;inset:0;overflow:hidden;user-select:none;touch-action:none;cursor:crosshair;background:radial-gradient(ellipse at center,#fffbfc,#fff3f6 56%,#f7e2eb);isolation:isolate}
+#studio:before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.24' d='M0 0h170v170H0z'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.42}
+header,footer{position:absolute;left:4vw;right:4vw;display:flex;align-items:center;justify-content:space-between;pointer-events:none;z-index:4}
+header{top:max(2.3dvh,env(safe-area-inset-top));font:11px 'Courier New',monospace;letter-spacing:.11em}
+.brand{font:italic 600 clamp(25px,2.45vw,42px)/1 'Times New Roman',serif;letter-spacing:-.075em}.brand sup{font:normal .54em serif;color:#d64a77;margin-left:5px;vertical-align:top}
+footer{bottom:max(2.5dvh,env(safe-area-inset-bottom));font:11px monospace;letter-spacing:.08em}footer span{font:12px Arial;letter-spacing:.09em}
+#board,#camera{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
+.card{position:absolute;padding:5% 5% 0;background:#fffcf9;box-shadow:0 1px 1px #73526542,1px 4px 10px #5728351a,5px 14px 30px #58233510;transform:translate(-50%,-50%) rotate(var(--rot,0deg));transition:scale .25s;container-type:inline-size}
+.card.selected{box-shadow:0 0 0 2px #fff,0 0 0 3px #ec769b,2px 10px 24px #71344f24}
+.picture{position:relative;overflow:hidden;isolation:isolate}
+.picture img{position:absolute;max-width:none;width:306%;height:204%;left:var(--l);top:var(--t);pointer-events:none}
+.card .picture{aspect-ratio:1}
+.cap{display:flex;align-items:center;justify-content:space-between;white-space:nowrap;height:23cqw;font:500 clamp(10px,7cqw,16px) Arial;letter-spacing:.035em}
+.cap small{font:italic 1em Georgia;color:#a3949b}
+#camera{aspect-ratio:1.5;filter:drop-shadow(3px 10px 8px #582f422b) drop-shadow(7px 20px 22px #6b334029);z-index:2}
+#bodypic{display:block;width:100%}
+#lcd{position:absolute;left:7.61%;top:37.9%;width:44.5%;height:49.2%;border-radius:1%;overflow:hidden;background:#252133;container-type:inline-size;color:white;text-shadow:0 1px 3px #0008}
+#lcd .picture{position:absolute;inset:-22% -3%;transform:translate(var(--dx),var(--dy));filter:contrast(1.07) saturate(1.12)}
+#lcd:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 6px #17122499;background:repeating-linear-gradient(transparent 0 2px,#23213921 2px 3px),linear-gradient(#0003,transparent 35%,transparent 60%,#0005);z-index:1}
+#hud,#caption,#focus{position:absolute;z-index:2}
+#hud{inset:6% 6% auto;display:flex;align-items:center;gap:5%;font:bold 5cqw monospace}
+#hud i{width:4cqw;height:4cqw;background:#ff3456;border-radius:100%;box-shadow:0 0 3px #5e062a}
+#hud b{margin-left:auto;border:1px solid;padding:1px;width:11%;height:5cqw;position:relative}
+#hud b:before{content:'';display:block;height:100%;background:white;width:82%}
+#hud b:after{content:'';position:absolute;left:100%;height:50%;top:25%;width:2px;background:white}
+#focus{width:33%;height:46%;top:27%;left:33.5%;border:1px solid #fff;clip-path:polygon(0 0,24% 0,24% 24%,76% 24%,76% 0,100% 0,100% 24%,76% 24%,76% 76%,100% 76%,100% 100%,76% 100%,76% 76%,24% 76%,24% 100%,0 100%,0 76%,24% 76%,24% 24%,0 24%)}
+#caption{bottom:6%;left:6%;right:6%;font:600 6cqw Arial;letter-spacing:.045em}
+#lcd.intro #caption{bottom:29%;text-align:center;font:italic 9cqw Georgia;letter-spacing:-.04em}
+#lcd.intro #caption:after{content:'金昱汐 / 关于我';display:block;font:500 5cqw Arial;letter-spacing:.08em;margin-top:4%}
+#lcd.intro #focus{display:none}
+#flash{position:fixed;inset:0;background:white;opacity:0;pointer-events:none;z-index:10}
+#viewer{position:fixed;inset:0;background:#fffaf9;overflow:auto;overscroll-behavior:contain;z-index:6}
+#viewer[hidden]{display:none}
+#toolbar{position:sticky;top:0;height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 5vw;background:#fffaf9ed;backdrop-filter:blur(14px);z-index:2;font:12px monospace}
+#toolbar button{font:14px Arial;padding:12px 0}
+#hero{width:min(92%,960px);height:clamp(260px,55dvh,740px);margin:auto;background:#eee}
+#hero img{width:max(306%, calc(306 * var(--size)));height:auto;top:var(--top)}
+article{max-width:740px;margin:40px auto 0;padding:0 6vw 90px;box-sizing:content-box}
+article small{font:12px monospace;letter-spacing:.13em;color:#99546e}
+h1{font:500 clamp(30px,4vw,55px)/1.3 Georgia,serif;letter-spacing:-.035em;margin:.4em 0 .65em}
+article p{font-size:16px;line-height:2.05;color:#58484e}
+h2{font-size:18px;margin:36px 0 8px}
+#next{display:flex;justify-content:space-between;width:100%;margin-top:50px;padding:24px 0;border-top:1px solid #c7b8be;font-size:17px}
+.sample{font-size:12px;color:#906b78}
+@media(max-width:600px){header,footer{left:5vw;right:5vw}header{font-size:10px}footer span{font-size:11px}.cap{font-size:10px}#hero{height:43dvh}article{margin-top:25px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#bodypic{-webkit-mask:linear-gradient(#000 0 0),linear-gradient(#000 0 0) 13.71% 74.61%/44.5% 49.2% no-repeat;-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0),linear-gradient(#000 0 0) 13.71% 74.61%/44.5% 49.2% no-repeat;mask-composite:exclude}
+#lcd{background:transparent;backdrop-filter:contrast(1.08) saturate(1.22);-webkit-backdrop-filter:contrast(1.08) saturate(1.22)}
+#lcd:after{background:repeating-linear-gradient(transparent 0 2px,#2423390e 2px 3px),linear-gradient(#0003,transparent 28%,transparent 80%,#0002)}
+.card{pointer-events:auto}
+.card.bio{padding:0;background:#fff;aspect-ratio:1.355;overflow:hidden}
+.bio .picture{position:absolute;inset:-18% 0;aspect-ratio:auto;filter:brightness(.75)}
+.bio .cap{position:absolute;inset:0;height:auto;justify-content:center;flex-direction:column;gap:4%;color:white;text-shadow:0 2px 5px #24142f80;font:italic 14cqw Georgia;letter-spacing:-.04em}
+.bio .cap small{font:500 5.5cqw Arial;letter-spacing:.1em;color:white}
+#focus{width:74%;height:62%;left:13%;top:19%;opacity:.88}
+#hud{top:5%;font-size:4.7cqw}
+#camera{filter:drop-shadow(2px 6px 5px #53243725) drop-shadow(4px 14px 16px #53243717)}
+#studio:focus{outline:0}
+
+.card{padding:4.5% 4.5% 0}
+.card.bio{padding:0}
+.cap{height:25cqw;font-size:clamp(10px,8.6cqw,16px)}
+#caption{font-size:5cqw;bottom:4%;text-shadow:0 1px 2px #30212b,0 0 4px #412c39}
+#focus{width:14%;height:19%;left:43%;top:40.5%;filter:drop-shadow(0 1px 1px #000)}
+#lcd:after{background:linear-gradient(#0002,transparent 30%,transparent 78%,#0003)}
+#camera{z-index:6}
+#board{z-index:1}
+header,footer{text-shadow:0 0 3px white,0 0 8px white,0 0 12px white}
+#studio:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(#fff4f7ac,transparent 10%,transparent 92%,#fff4f7ac)}
+#camera{z-index:6}
+.card.bio{box-shadow:0 0 0 5px #fff,0 4px 10px #63495633}
+
+#profile{display:block;width:min(100%,320px);margin:28px auto;border-radius:15px}
+.links{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}
+.links a{background:#402e39;color:white;border-radius:40px;padding:15px 23px;text-decoration:none;font-size:15px}
+#hero{height:min(54dvh,650px);width:min(92%,660px)}
+#next span:last-child{max-width:68%;text-align:right}
+@media(max-width:660px){footer span{font-size:10px}#index{display:none}#hero{height:min(46dvh,91vw)}}
+
+#chain{position:absolute;left:69.1%;top:22.1%;width:29.1%;aspect-ratio:2/3;pointer-events:none;filter:drop-shadow(1px 3px 2px #180b1845);z-index:3}
+#chain img{position:absolute;inset:0;width:100%;height:100%;will-change:transform;transform-origin:50% 6.1%;clip-path:inset(0 0 63.6% 0)}
+#chain img:nth-child(2){clip-path:inset(35% 0 40% 0);transform-origin:50% 35.6%}
+#chain img:nth-child(3){clip-path:inset(58.6% 0 0 0);transform-origin:50% 59.2%}
+#board .portrait .picture:after{content:'About Me';position:absolute;inset:0;display:grid;place-items:center;color:white;background:#3c243826;font:italic bold 18cqw/1 Georgia,serif;letter-spacing:-.055em;text-shadow:0 1px 4px #46223399}
+#lcd.homeFocus #focus{opacity:0}
+#studio.enlarged{overflow:visible}
+#camera{transform-origin:top left;isolation:isolate}
+#studio header,#studio footer{opacity:var(--wash,1)}
+body.zooming #studio{overflow:visible}
+body.zooming #lcd{backdrop-filter:none}
+body.playing #lcd:after,body.playing #hud,body.playing #caption,body.playing #focus{visibility:hidden}
+#viewer{position:absolute;inset:0;pointer-events:auto;touch-action:pan-y;color:#372833;text-shadow:none;scrollbar-width:none;outline:0;background:#fffaf8}
+#viewer::-webkit-scrollbar{display:none}
+#toolbar{height:clamp(28px,10cqw,52px);padding:0 5cqw;font:clamp(9px,3.3cqw,15px) monospace;border-bottom:1px solid #ede2e8}
+#toolbar button{padding:5px 0;font-size:clamp(11px,3.7cqw,16px)}
+#lcd #hero{position:relative;inset:auto;width:100%;height:47cqw;margin:0;transform:none;filter:none}
+#paper article{margin:0;padding:5cqw 6cqw 8cqw}
+#paper h1{font-size:clamp(16px,6.6cqw,36px);margin:2cqw 0 3cqw}
+#paper small{font-size:clamp(9px,3.3cqw,14px);letter-spacing:.04em}
+#paper p{font-size:clamp(13px,4cqw,18px);line-height:1.8}
+#paper .links{gap:6px;margin:4cqw 0}
+#paper .links a{font-size:clamp(12px,3.8cqw,16px);padding:2.5cqw 4cqw}
+#pageNav{display:flex;justify-content:space-between;border-top:1px solid #ddced6;margin-top:5cqw}
+#pageNav button{font:500 clamp(12px,4cqw,17px) Arial;display:block;width:auto;margin:0;border:none;padding:4cqw 0}
+#buttons{position:absolute;inset:0;z-index:8}
+#buttons button{position:absolute;pointer-events:auto;touch-action:manipulation;display:grid;place-items:center;width:10%;aspect-ratio:1;border-radius:50%;padding:0;cursor:pointer}
+#buttons button:hover{box-shadow:inset 0 0 12px #fff;background:#ffffff36}
+#buttons button:active{box-shadow:inset 0 3px 10px #23192099}
+#leftKey{left:57.9%;top:55.8%}#rightKey{left:75.1%;top:55.8%}
+#power{left:58.6%;top:33.7%}
+#buttons svg{width:36%;height:36%;filter:drop-shadow(0 1px 1px #fff)}
+#buttons path{fill:#27212a;stroke:#fff;stroke-width:.8}
+#buttons button:focus-visible{outline:2px solid #f274a0}
+@media(max-width:600px){#buttons button{width:11%}#leftKey{left:57.4%;top:55%}#rightKey{left:74.6%;top:55%}}
+#leftKey{left:59.1%}#rightKey{left:74.2%}
+#buttons svg{width:30%;height:30%}
+#lcd #hero{height:39cqw}
+#paper article{padding-top:3cqw}
+@media(max-width:600px){#leftKey{left:58.6%}#rightKey{left:73.7%}#lcd #hero{height:34cqw}#paper h1{font-size:15px}#toolbar{height:26px}}
+
+#viewer.fullPage{position:fixed;inset:0;z-index:9;transform-origin:0 0;container-type:inline-size;overflow-x:hidden}
+.fullPage #toolbar{height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 6vw 0;font-size:12px}
+.fullPage #toolbar button{font-size:14px;padding:12px 0}
+.fullPage #paper{max-width:780px;margin:auto}
+.fullPage #hero{width:100%;height:min(100vw,55dvh,780px);margin:0}
+.fullPage #paper article{padding:30px 6vw calc(48px + env(safe-area-inset-bottom))}
+.fullPage #paper h1{font-size:clamp(27px,6vw,40px);margin:12px 0 20px}
+.fullPage #paper p{font-size:16px;line-height:1.95}
+.fullPage #paper small{font-size:12px}
+.fullPage #paper .links a{padding:14px 22px;font-size:15px}
+.fullPage #pageNav button{font-size:16px;padding:20px 0}
+#viewer.fullPage{touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain} .fullPage #paper{user-select:none;-webkit-user-select:none}</style></head>
+<body><main id="studio" aria-label="移动相机选择作品，按回车拍摄" tabindex="0">
+<header><div class="brand">Jenny Jin<sup>✧</sup></div><div>CONTENT PORTFOLIO</div></header>
+<div id="board"></div>
+<div id="camera"><img id="bodypic" alt="银色 CCD 相机" draggable="false" src="assets/camera.png"><div id="chain" aria-hidden="true"><img src="assets/charm.png"><img><img></div>
+<div id="lcd"><div id="hud"><i></i>AUTO <b></b></div><div id="focus"></div><div id="caption"></div></div><div id="buttons" hidden><button id="leftKey" aria-label="上一张" title="上一张"><svg viewBox="0 0 24 24"><path d="M18 3L4 12L18 21Z"/></svg></button><button id="rightKey" aria-label="下一张" title="下一张"><svg viewBox="0 0 24 24"><path d="M6 3L20 12L6 21Z"/></svg></button><button id="power" aria-label="返回取景" title="返回取景"></button></div></div>
+<footer><span id="hint">移动取景　·　点击拍摄</span><div id="index"></div></footer>
+</main>
+<section id="viewer" tabindex="-1" hidden><nav id="toolbar"><button id="close">← 返回取景</button><span id="filename"></span></nav><div id="paper"><div class="picture" id="hero"></div><article><div id="copy"></div><div id="pageNav"><button id="prev">← 上一张</button><button id="next">下一张 →</button></div></article></div></section>
+<div id="flash"></div><audio preload="auto" id="audio" src="assets/shutter.wav"></audio>
+<script>
+const atlas='assets/about.png';
+const books='assets/reading.png',movies='assets/video.png',pair='assets/account.png',profile='assets/profile.jpg';
+const xhs='https://xhslink.com/m/1MgG52455Li';
+const entries=[['关于我','金昱汐 · Jenny Jin',null,atlas,3,2,4],
+...["aL757I9Lwbunf4irtn7rQg", "uy0fy3CzVfDBIJkf6mjnRQ", "YW3koDnBxwhxQ1_5BtpSoA", "TQvpt6julutYcOHcJ4-9QA", "uTr1tboPZiT1xXTNIbc0TA", "FGGjd-9c0Pzu3HohDNvr5Q", "zbp9ehC9p_4ZPsoaohj8JQ", "xIW-NIs8Ayf4R8H7XA8ocA", "-m06HmUFLi8dsW-3rl53yQ", "Z4jfY1W8SqFtXmOjUqiGdw", "WCdigZeSAeJ8mGd6YG_t2Q", "Z-GiI_VWqlakFbGr01QDnA", "Sb-Iz0CpHpzv-q1ya7bfng", "nTKA0rnmS_rOcvqvrPxjNg", "4_3DnBo0hVeNUDWg5jkThA"].map((id,j)=>['阅读营','儿童成长阅读营','https://mp.weixin.qq.com/s/'+id,books,4,4,j]),
+['视频剪辑','你说你画了谁？？？？？','https://xhslink.com/o/3BXbN48joBS',movies,2,1,0],
+['视频剪辑','一个人去迪士尼真的很爽啊！！！','https://xhslink.com/o/4d3ETTFK9W8',movies,2,1,1],
+['小红书','江糕',xhs,pair,2,1,1]];
+const $=id=>document.getElementById(id),studio=$('studio'),board=$('board'),cam=$('camera'),lcd=$('lcd'),viewer=$('viewer'),mobile=matchMedia('(pointer:coarse)'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),num=i=>String(i).padStart(2,'0');
+let W,H,C,S,coords=[],selected=-1,tx=.5,ty=.5,x=.5,y=.5,drag=null,locked=false,frame=0;
+function photo(el,i){
+ const [,,,src,cols,rows,n]=entries[i],im=el.querySelector('img')||new Image();
+ im.src=src;im.draggable=false;im.alt='';el.append(im);
+ Object.assign(im.style,{width:cols*103+'%',height:rows*103+'%',left:(-1.5-103*(n%cols))+'%',top:(-1.5-103*Math.floor(n/cols))+'%'})
+}
+const cards=entries.map(([k,title],i)=>{
+ const el=document.createElement('div');el.className='card';
+ el.innerHTML='<div class="picture"></div><div class="cap">'+k+'<small>'+(i<=15?num(i):i===18?'江糕':num(i-15))+'</small></div>';
+ photo(el.firstChild,i);board.append(el);
+ if(!i){el.classList.add('portrait');el.lastChild.innerHTML='Jenny Jin<small>00</small>';el.style.setProperty('--rot','-5deg')}
+ return el
+});
+const wide=[
+[.055,.17,12,1.08],[.243,.10,-9,.96],[.425,.145,7,1.04],[.633,.08,-14,1.06],[.853,.15,13,1.18],
+[.134,.426,-14,1.09],[.31,.39,13,.88],[.675,.35,-8,.94],[.937,.455,-12,1.09],
+[.025,.707,9,1.12],[.22,.72,16,.92],[.513,.726,-12,1.05],[.781,.632,12,1.05],
+[.137,.979,-15,1.03],[.343,.895,6,1.11],[.602,.98,12,.96],[.75,.927,-13,.9],[.95,.856,9,1.13]];
+const portrait=[
+[.077,.09,-12,1],[.38,.073,8,1.05],[.629,.144,-9,.87],[.926,.081,15,1.07],
+[.153,.296,11,1.12],[.436,.263,-13,.95],[.758,.32,10,1.17],[1,.24,-7,.86],
+[.036,.49,-8,.87],[.58,.476,14,1.06],[.921,.508,-12,.94],
+[.176,.698,15,1.15],[.483,.681,-6,.92],[.773,.73,10,1.13],[1,.661,-15,.85],
+[.046,.904,-13,1.1],[.406,.901,8,1.17],[.813,.935,-11,1.19]];
+const order=[7,13,10,5,17,1,8,15,3,11,6,16,14,2,9,4,12,18];
+let following=false, prior=null, offsetX=0,offsetY=0,release=0;
+const chain=$('chain'),segments=[...chain.querySelectorAll('img')];
+segments.slice(1).forEach(im=>im.src=segments[0].src);
+const q=[0,0,0],v=[0,0,0];
+let lastTime=0, oldX=0,oldY=0,velX=0,velY=0,pendulumFrame=0;
+function poseCharm(){
+ let ax=0,ay=0;
+ const joints=[.061,.356,.592];
+ segments.forEach((el,i)=>{
+  if(i){
+   const l=(joints[i]-joints[i-1]);
+   ax-=1.5*l*Math.sin(q[i-1]);ay+=l*(Math.cos(q[i-1])-1);
+  }
+  el.style.transform='translate('+ax*100+'%,'+ay*100+'%) rotate('+q[i]+'rad)';
+ });
+}
+function swing(t){
+ pendulumFrame=0;
+ const dt=clamp((t-lastTime)/1000,.004,.042);
+ lastTime=t;
+ const vx=clamp((x-oldX)*W/C/dt,-4,4),vy=clamp((y-oldY)*H/C/dt,-4,4);
+ oldX=x;oldY=y;
+ const smooth=1-Math.exp(-dt*23),dvx=(vx-velX)*smooth,dvy=(vy-velY)*smooth;
+ velX+=dvx;velY+=dvy;
+ const steps=Math.ceil(dt*180),h=dt/steps;
+ for(let step=0;step<steps;step++){
+  const gravity=clamp(119-2.1*dvy/dt,38,230);
+  const force=clamp(dvx/dt,-76,76);
+  for(let i=0;i<3;i++){
+   const prev=i?i-1:0,next=Math.min(i+1,2);
+   const torque=force*[2.32,1.85,1.38][i]*Math.cos(q[i])-gravity*Math.sin(q[i])-
+     [5.8,4.7,3.9][i]*v[i]+165*(q[prev]-q[i])+61*(q[next]-q[i])+5*(v[prev]-v[i])+2*(v[next]-v[i]);
+   v[i]+=torque*h;
+  }
+  for(let i=0;i<3;i++){
+   q[i]+=v[i]*h;
+   if(Math.abs(q[i])>1.04){q[i]=Math.sign(q[i])*1.04;v[i]*=-.22}
+  }
+ }
+ if(reduce.matches||Math.max(...q.map(Math.abs),...v.map(Math.abs),Math.abs(velX),Math.abs(velY))<.001){
+   q.fill(0);v.fill(0);velX=velY=0;
+ }else pendulumFrame=requestAnimationFrame(swing);
+ poseCharm()
+}
+function drive(){
+ if(reduce.matches||pendulumFrame)return;
+ lastTime=performance.now()-12;pendulumFrame=requestAnimationFrame(swing)
+}
+function mouseAim(e){
+ const px=e.clientX,py=e.clientY;
+ if(!following){
+  const r=cam.getBoundingClientRect(),cx=r.left+r.width*.5,cy=r.top+r.height*.5;
+  const a=prior||[px,py],dx=px-a[0],dy=py-a[1];
+  const u=clamp(((cx-a[0])*dx+(cy-a[1])*dy)/(dx*dx+dy*dy||1),0,1);
+  prior=[px,py];
+  if(Math.hypot(a[0]+u*dx-cx,a[1]+u*dy-cy)>C*.103)return;
+  following=true;offsetX=x*W-px;offsetY=y*H-py;release=1;
+  $('hint').textContent='移动取景 · 点击拍摄';
+  return
+ }
+ const dist=Math.hypot(px-prior[0],py-prior[1]);prior=[px,py];
+ release*=Math.exp(-dist/(C*.33));
+ aim((px+offsetX*release)/W,(py+offsetY*release)/H,true)
+}
+studio.onpointerleave=()=>{if(!following)prior=null};
+
+function layout(){
+ W=studio.clientWidth;H=studio.clientHeight;
+ const tall=W/H<1;
+ C=Math.min(W*(tall?.72:.46),H*(tall?.49:.66),710);
+ S=Math.sqrt(W*H/19)*1.03;
+ board.style.width=S+'px';cam.style.width=C+'px';
+ coords[0]=[.5-.2014*C/W,.5+.083*C/H];
+ if(!layout.started||(!mode&&(layout.w!==W||layout.h!==H))){[tx,ty]=[x,y]=coords[0];oldX=x;oldY=y;layout.started=true;layout.w=W;layout.h=H}
+ const bw=Math.min(S,C*.411);Object.assign(cards[0].style,{padding:(bw*.043)+"px "+(bw*.043)+"px 0",width:bw+'px',left:coords[0][0]*W+bw*.008+'px',top:coords[0][1]*H+bw*.093+'px',zIndex:25});
+ (tall?portrait:wide).forEach(([u,v,angle,size],g)=>{
+ const i=order[g],el=cards[i],w=S*size;
+ el.style.setProperty('--rot',angle+'deg');
+ Object.assign(el.style,{width:w+'px',padding:(w*.043)+'px '+(w*.043)+'px 0',left:u*W+'px',top:v*H+'px',zIndex:1+(g*7)%18});
+ coords[i]=[u,v];
+ });
+ $('hint').textContent=mobile.matches?'拖动取景 · 轻触拍摄':following?'移动取景 · 点击拍摄':'移到相机中央开始取景';
+ render();if(mode){arrange(zoomLevel);if(!viewer.hidden)setFull()}
+}
+function centered(){
+ const hit=document.elementFromPoint(x*W,y*H)?.closest('.card');
+ return hit?cards.indexOf(hit):-1
+}
+function render(){
+ cam.style.transform='translate3d('+(x*W-C*.2986)+'px,'+(y*H-C*.41667)+'px,0)';
+ drive();const i=centered();lcd.classList.toggle('homeFocus',i===0);$('index').textContent='15 篇图文　/　2 条视频';
+ $('caption').textContent=i<0?'':i===0?'':i===18?'江糕':i<=15?'阅读营 '+num(i):'视频 '+num(i-15)
+}
+function capture(){
+ const r=lcd.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;
+ function hit(a,b){
+ const node=document.elementFromPoint(a,b)?.closest('.card');
+ return node?cards.indexOf(node):-1
+ }
+ const direct=hit(cx,cy);
+ if(direct>=0)return direct;
+ const counts=cards.map(()=>0);
+ for(let i=0;i<30;i++)for(let j=0;j<22;j++){
+ let k=hit(r.left+r.width*(i+.5)/30,r.top+r.height*(j+.5)/22);
+ if(k>=0)counts[k]++
+ }
+ const best=Math.max(...counts);
+ return best?counts.indexOf(best):-1
+}
+function update(){
+ frame=0;let f=reduce.matches?1:.26;
+ x+=(tx-x)*f;y+=(ty-y)*f;render();
+ if(Math.abs(x-tx)+Math.abs(y-ty)>.0003)frame=requestAnimationFrame(update)
+}
+function aim(a,b,now=false){tx=clamp(a,0.005,1-0.005);ty=clamp(b,0.005,1-0.005);if(now){x=tx;y=ty;render()}else if(!frame)frame=requestAnimationFrame(update)}
+studio.onpointerdown=e=>{
+ if(locked)return;
+ if(!e.isPrimary&&e.pointerType==='touch'){drag=null;return}
+ if(!e.isPrimary||e.button!==0)return;
+ if(e.pointerType==='mouse'&&!following){
+ const r=cam.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return
+}studio.setPointerCapture(e.pointerId);drag={a:e.clientX,b:e.clientY,x:tx,y:ty,moved:false};
+};
+studio.onpointermove=e=>{
+ if(locked||!e.isPrimary)return;
+ if(e.pointerType==='mouse'){mouseAim(e);return}
+ if(!drag)return;let dx=e.clientX-drag.a,dy=e.clientY-drag.b;
+ if(Math.hypot(dx,dy)>5)drag.moved=true;
+ if(drag.moved)aim(drag.x+dx/W*1.25,drag.y+dy/H*1.18)
+};
+studio.onpointercancel=()=>drag=null;
+studio.onpointerup=e=>{
+ if(!drag||!e.isPrimary||locked)return;let moved=drag.moved;drag=null;
+ if(e.pointerType==='mouse'){shoot()}
+ else if(!moved)shoot()
+};
+let current=0;
+function fitHero(){
+ const el=$('hero'),im=el.firstChild,w=el.clientWidth,h=el.clientHeight,k=Math.max(w,h)*1.03,[,,,,cols,rows,n]=entries[current];
+ Object.assign(im.style,{width:k*cols+'px',height:k*rows+'px',left:w/2-k*(n%cols+.5)+'px',top:h/2-k*(Math.floor(n/cols)+.5)+'px'})
+}
+function detail(i){
+ current=i;const [k,title,url]=entries[i],isWX=i>0&&i<=15;
+ $('filename').textContent='DSC_00'+num(i)+'.JPG';photo($('hero'),i);fitHero();
+ const link=(href,label)=>'<a href="'+href+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>';
+ const tag=isWX?'公众号文章　/　'+num(i)+' OF 15':i===0?'ABOUT ME':i===18?'REDNOTE　/　小红书主页':'视频剪辑　/　江糕';
+ $('copy').innerHTML='<small>'+tag+'</small><h1>'+title+(isWX?' · '+num(i):'')+'</h1>'+
+ (i===0?'<p>你好，我是金昱汐。这里收录了我为「儿童成长阅读营」制作的 15 篇公众号文章，以及在小红书账号「江糕」发布的两条视频。</p>':i===18?'<p>小红书号　2650047249</p>':'')+
+ '<div class="links">'+(isWX?link(url,'在微信阅读原文'):i===0||i===18?link(xhs,'打开江糕的主页'):link(url,'在小红书看视频')+link(xhs,'查看账号'))+'</div>';
+ if(i===18){let img=new Image();img.src=profile;img.id='profile';img.alt='江糕的小红书名片与二维码';$('copy').append(img)}
+viewer.scrollTop=0
+}
+let zoomLevel=0, mode=false;
+const controls=$('buttons'),leftKey=$('leftKey'),rightKey=$('rightKey');
+document.body.append(cam);
+lcd.append(viewer);
+const restHint=()=>mobile.matches?'拖动取景 · 轻触拍摄':following?'移动取景 · 点击拍摄':'移到相机中央开始取景';
+function arrange(p){
+ zoomLevel=p;
+ const finalWidth=Math.min(W*.985,H*1.445,1740);
+ const factor=Math.pow(finalWidth/C,p);
+ const sx=x*W-C*.2986,sy=y*H-C*.41667;
+ const dx=(W-finalWidth)/2,dy=(H-finalWidth/1.5)/2;
+ const X=sx+(dx-sx)*p,Y=sy+(dy-sy)*p;
+ cam.style.transformOrigin='0 0';
+ cam.style.transform='translate3d('+X+'px,'+Y+'px,0) scale('+factor+')';
+ board.style.transformOrigin='0 0';
+ board.style.transform='translate3d('+(X-sx*factor)+'px,'+(Y-sy*factor)+'px,0) scale('+factor+')';
+ board.style.opacity=1-p*.72;
+ studio.style.setProperty('--wash',1-p);
+ if(p===0){board.style.transform='none';board.style.opacity='';cam.style.width=C+'px'}
+}
+function play(to,duration){
+ const initial=zoomLevel;
+ return new Promise(done=>{
+ if(reduce.matches){arrange(to);done();return}
+ let t0;
+ function tick(t){
+ if(t0===undefined)t0=t;
+ const f=Math.min(1,(t-t0)/duration);
+ arrange(initial+(to-initial)*f*f*(3-2*f));
+ if(f<1)requestAnimationFrame(tick);else done()
+ }
+ requestAnimationFrame(tick)
+ })
+}
+function placeViewer(){
+ const full=H>W;
+ const parent=full?document.body:lcd;
+ if(viewer.parentNode!==parent)parent.append(viewer);
+ viewer.classList.toggle('fullPage',full);
+ controls.hidden=full;
+}
+function setFull(){
+ placeViewer();
+ if(H>W){cam.style.width=C+'px';arrange(0);fitHero();return}
+ arrange(1);
+ const w=Math.min(W*.985,H*1.445,1740);
+ cam.style.width=w+'px';
+ cam.style.transform='translate3d('+((W-w)/2)+'px,'+((H-w/1.5)/2)+'px,0)';
+ fitHero()
+}
+async function shoot(){
+ if(locked||mode)return;tx=x;ty=y;selected=capture();
+ $('audio').currentTime=0;$('audio').play().catch(()=>{});
+ if(!reduce.matches)$('flash').animate([{opacity:0},{opacity:.69,offset:.22},{opacity:0}],{duration:245});
+ if(selected<0)return;
+ mode=true;locked=true;studio.inert=true;
+ document.body.classList.add('zooming');
+ const vertical=H>W;
+ const bounds=lcd.getBoundingClientRect();
+ if(!vertical) await play(1,1940);
+ placeViewer();
+ viewer.hidden=false;detail(selected);setFull();
+ document.body.classList.add('playing');
+ if(vertical&&H>W){
+ const from='translate('+bounds.x+'px,'+bounds.y+'px) scale('+(bounds.width/W)+','+(bounds.height/H)+')';
+ await viewer.animate([{transform:from,opacity:.3},{transform:'none',opacity:1}],{duration:reduce.matches?0:620,easing:'cubic-bezier(.2,.8,.2,1)'}).finished;
+ }else
+ viewer.animate([{opacity:0},{opacity:1}],{duration:reduce.matches?0:340});
+ locked=false;viewer.focus({preventScroll:true})
+}
+function turn(dir){
+ if(locked||!mode)return;
+ const key=dir===1?rightKey:leftKey;
+ if(!reduce.matches)key.animate([{background:'#fff9',scale:'.85'},{background:'transparent',scale:'1'}],{duration:240});
+ detail((current+dir+entries.length)%entries.length);
+ if(!reduce.matches)$('paper').animate([{opacity:.45,transform:'translateX('+(dir*12)+'%)'},{opacity:1,transform:'none'}],{duration:270});
+}
+$('prev').onclick=leftKey.onclick=()=>turn(-1);
+$('next').onclick=rightKey.onclick=()=>turn(1);
+$('power').onclick=$('close').onclick=async()=>{
+ if(locked||!mode)return;locked=true;controls.hidden=true;
+ const vertical=H>W;
+ if(vertical){
+ cam.style.width=C+'px';arrange(0);
+ const r=lcd.getBoundingClientRect();
+ await viewer.animate([{transform:'none'},{transform:'translate('+r.x+'px,'+r.y+'px) scale('+r.width/W+','+r.height/H+')',opacity:.1}],{duration:reduce.matches?0:410,easing:'ease-in'}).finished;
+ }else await viewer.animate([{opacity:1},{opacity:0}],{duration:reduce.matches?0:180}).finished;
+ viewer.hidden=true;document.body.classList.remove('playing');
+ cam.style.width=C+'px';if(vertical)arrange(0);else{arrange(1);await play(0,1080)}
+ document.body.classList.remove('zooming');
+ studio.inert=false;mode=false;locked=false;studio.focus({preventScroll:true});render()
+};
+window.addEventListener('wheel',e=>{
+ if(mode&&!locked&&!viewer.contains(e.target)){viewer.scrollTop+=e.deltaY*(e.deltaMode?22:1);e.preventDefault()}
+},{passive:false});
+let swipeY;
+window.addEventListener('touchstart',e=>{swipeY=e.touches[0].clientY},{passive:true});
+window.addEventListener('touchmove',e=>{if(mode&&!locked&&!viewer.contains(e.target)){const ny=e.touches[0].clientY;viewer.scrollTop+=swipeY-ny;swipeY=ny}},{passive:true});
+// The portrait viewer owns horizontal gestures only. Native scrolling handles the vertical axis.
+{
+ const sheet=$('paper');
+ let gesture=null,blockUntil=0;
+ const enabled=()=>mode&&!locked&&!viewer.hidden&&H>W&&viewer.classList.contains('fullPage');
+ function endDrag(commit=false){
+  if(!gesture)return;
+  const {id,dx,horizontal}=gesture;
+  gesture=null;
+  if(viewer.hasPointerCapture(id))viewer.releasePointerCapture(id);
+  if(!horizontal)return;
+  blockUntil=performance.now()+380;
+  const offset=sheet.style.transform;
+  sheet.style.transform='';
+  if(commit&&enabled()&&Math.abs(dx)>=clamp(W*.13,40,86)){
+   turn(dx<0?1:-1);
+  }else if(offset&&!reduce.matches){
+   sheet.animate([{transform:offset},{transform:'none'}],{duration:170,easing:'ease-out'});
+  }
+ }
+ viewer.addEventListener('pointerdown',e=>{
+  if(!enabled())return;
+  blockUntil=0;
+  if(!e.isPrimary||gesture){endDrag();return}
+  if(e.button!==0||e.target.closest('#toolbar'))return;
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,horizontal:false};
+ });
+ function track(e){
+  if(!gesture||e.pointerId!==gesture.id)return;
+  if(!enabled()){endDrag();return}
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+  if(!gesture.horizontal){
+   if(Math.hypot(dx,dy)<10)return;
+   if(Math.abs(dx)<1.35*Math.abs(dy)){endDrag();return}
+   gesture.horizontal=true;
+   if(e.type==='pointermove')viewer.setPointerCapture(e.pointerId);
+  }
+  gesture.dx=dx;
+  if(!reduce.matches)sheet.style.transform='translateX('+clamp(dx*.5,-W*.32,W*.32)+'px)';
+ }
+ viewer.addEventListener('pointermove',track);
+ viewer.addEventListener('pointerup',e=>{
+  if(gesture&&e.pointerId===gesture.id){track(e);endDrag(Math.abs(gesture?.dx||0)>1.2*Math.abs(e.clientY-(gesture?.y??e.clientY)))}
+ });
+ for(const event of ['pointercancel','lostpointercapture'])viewer.addEventListener(event,e=>{if(gesture?.id===e.pointerId)endDrag()});
+ window.addEventListener('resize',()=>endDrag());
+ window.addEventListener('blur',()=>endDrag());
+ viewer.addEventListener('dragstart',e=>{if(enabled())e.preventDefault()});
+ viewer.addEventListener('click',e=>{
+  if(enabled()&&e.detail&&performance.now()<blockUntil){e.preventDefault();e.stopImmediatePropagation()}
+ },true);
+}
+
+document.onkeydown=e=>{
+ if(locked)return;
+ if(mode){
+ if(e.key==='Escape')$('close').click();
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();viewer.scrollBy({top:e.key==='ArrowDown'?68:-68,behavior:'smooth'})}
+ return
+ }
+ if(['Enter',' '].includes(e.key)){e.preventDefault();shoot()}
+ if(e.key.startsWith('Arrow')){e.preventDefault();let delta=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;selected=((capture()<0?0:capture())+delta+19)%19;aim(...coords[selected],true)}
+};
+window.addEventListener('resize',layout);layout();
+</script></body></html>
